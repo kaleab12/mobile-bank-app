@@ -31,7 +31,9 @@ public class SecurityConfiguration {
         return http.csrf(csrf->csrf.disable())
                 .authorizeHttpRequests(auth->auth
                         .requestMatchers("/api/home",
-                                "/api/auth/signup",
+                                "/api/auth/signup/request-code",
+                                "/api/auth/signup/verify",
+                                "/api/auth/resend-code",
                                 "/api/auth/login").permitAll()
                         .anyRequest().authenticated())
                 .sessionManagement(session->session

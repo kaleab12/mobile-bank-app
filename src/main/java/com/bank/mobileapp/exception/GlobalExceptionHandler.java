@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.Map;
 
-// GlobalExceptionHandler (Phase 1, small)
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -26,9 +25,19 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, e.getMessage());
     }
 
-    @ExceptionHandler(InvalidInputException.class)
-    public ResponseEntity<Map<String, String>> handleBadInput(InvalidInputException e) {
+    @ExceptionHandler({InvalidInputException.class, InvalidCodeException.class})
+    public ResponseEntity<Map<String, String>> handleBadRequest(RuntimeException e) {
         return build(HttpStatus.BAD_REQUEST, e.getMessage());
+    }
+
+    @ExceptionHandler(TooManyRequestsException.class)
+    public ResponseEntity<Map<String, String>> handleTooMany(TooManyRequestsException e) {
+        return build(HttpStatus.TOO_MANY_REQUESTS, e.getMessage());
+    }
+
+    @ExceptionHandler(OtpDeliveryException.class)
+    public ResponseEntity<Map<String, String>> handleDelivery(OtpDeliveryException e) {
+        return build(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
     }
 
     @ExceptionHandler(BadCredentialsException.class)
@@ -36,6 +45,7 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.UNAUTHORIZED, "invalid username or password");
     }
 
+    // last safety net: log the details, show the user nothing internal
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, String>> handleOther(Exception e) {
         log.error("unexpected error", e);
