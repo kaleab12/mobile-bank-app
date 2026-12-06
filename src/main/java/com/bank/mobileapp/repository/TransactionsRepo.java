@@ -1,5 +1,6 @@
 package com.bank.mobileapp.repository;
 
+import com.bank.mobileapp.model.TransactionStatus;
 import com.bank.mobileapp.model.TransactionType;
 import com.bank.mobileapp.model.Transactions;
 import org.springframework.data.domain.Page;
@@ -8,7 +9,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
 
 public interface TransactionsRepo extends JpaRepository<Transactions, Long> {
 
@@ -35,4 +39,19 @@ public interface TransactionsRepo extends JpaRepository<Transactions, Long> {
                                     @Param("from") Instant from,
                                     @Param("to") Instant to,
                                     Pageable pageable);
+
+    Optional<Transactions> findByReferenceAndAccountNumber(String reference, String accountNumber);
+
+    // total outgoing money (amount + fee) since a moment, used for the daily limit
+    @Query("""
+            select sum(t.amount + t.fee) from Transactions t
+            where t.accountNumber = :account
+              and t.type in :types
+              and t.status in :statuses
+              and t.createdAt >= :from
+            """)
+    BigDecimal sumOutgoing(@Param("account") String account,
+                           @Param("types") List<TransactionType> types,
+                           @Param("statuses") List<TransactionStatus> statuses,
+                           @Param("from") Instant from);
 }

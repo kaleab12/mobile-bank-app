@@ -25,8 +25,10 @@ Java, Spring Boot, Spring Security, JWT (JJWT), Spring Data JPA, PostgreSQL, Lom
 | 1 | Entities, JWT security, login, account info | done    |
 | 2 | Email OTP service, two-step signup | done    |
 | 3 | Transaction history | done    |
-| 4 | Transfer inside the bank | planned |
+| 4 | Transfer inside the bank | done    |
 | 5 | Account lockout and rate limiting | planned |
+| GET | `/api/account/transactions` | token |
+| POST | `/api/account/transfer` (header `Idempotency-Key`) | token |
 
 ## Run it locally
 
