@@ -24,7 +24,7 @@ Java, Spring Boot, Spring Security, JWT (JJWT), Spring Data JPA, PostgreSQL, Lom
 |---|---|---------|
 | 1 | Entities, JWT security, login, account info | done    |
 | 2 | Email OTP service, two-step signup | done    |
-| 3 | Transaction history | planned |
+| 3 | Transaction history | done    |
 | 4 | Transfer inside the bank | planned |
 | 5 | Account lockout and rate limiting | planned |
 
@@ -42,13 +42,14 @@ The API listens on `http://localhost:8081`.
 
 ## Endpoints (Phase 1)
 | Method | Path | Access |
-|---|---|---|
-| GET | `/api/home` | public |
-| POST | `/api/auth/signup/request-code` | public |
-| POST | `/api/auth/signup/verify` | public |
-| POST | `/api/auth/resend-code` | public |
-| POST | `/api/auth/login` | public |
-| GET | `/api/account/info` | token |
+|--------|---|---|
+| GET    | `/api/home` | public |
+| POST   | `/api/auth/signup/request-code` | public |
+| POST   | `/api/auth/signup/verify` | public |
+| POST   | `/api/auth/resend-code` | public |
+| POST   | `/api/auth/login` | public |
+| GET    | `/api/account/info` | token |
+| GET    |`/api/account/transactions`|token|
 
 Send the token as `Authorization: Bearer <token>`.
 

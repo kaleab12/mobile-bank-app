@@ -1,25 +1,42 @@
 package com.bank.mobileapp.controller;
 
-
-import com.bank.mobileapp.dto.*;
+import com.bank.mobileapp.dto.AccountInfoResponse;
+import com.bank.mobileapp.dto.PageResponse;
+import com.bank.mobileapp.dto.TransactionResponse;
 import com.bank.mobileapp.service.InsideAccountService;
+import com.bank.mobileapp.service.TransactionService;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.*;
-
-
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/account")
 public class InsideAccountController {
-    private final InsideAccountService service;
 
+    private final InsideAccountService accountService;
+    private final TransactionService transactionService;
 
-    public InsideAccountController(InsideAccountService service) {
-        this.service = service;
+    public InsideAccountController(InsideAccountService accountService,
+                                   TransactionService transactionService) {
+        this.accountService = accountService;
+        this.transactionService = transactionService;
     }
 
     @GetMapping("/info")
     public AccountInfoResponse accountInfo(Authentication authentication) {
-        return service.accountInfo(authentication.getName());
+        return accountService.accountInfo(authentication.getName());
+    }
+
+    @GetMapping("/transactions")
+    public PageResponse<TransactionResponse> transactions(
+            Authentication authentication,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false) String from,
+            @RequestParam(required = false) String to) {
+        return transactionService.history(authentication.getName(), page, size, type, from, to);
     }
 }
