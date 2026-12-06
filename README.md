@@ -20,15 +20,15 @@ Java, Spring Boot, Spring Security, JWT (JJWT), Spring Data JPA, PostgreSQL, Lom
 
 ## Phases
 
-| Phase | Content | Status  |
-|---|---|---------|
-| 1 | Entities, JWT security, login, account info | done    |
-| 2 | Email OTP service, two-step signup | done    |
-| 3 | Transaction history | done    |
-| 4 | Transfer inside the bank | done    |
-| 5 | Account lockout and rate limiting | planned |
-| GET | `/api/account/transactions` | token |
-| POST | `/api/account/transfer` (header `Idempotency-Key`) | token |
+| Phase | Content | Status |
+|---|---|--------|
+| 1 | Entities, JWT security, login, account info | done   |
+| 2 | Email OTP service, two-step signup | done   |
+| 3 | Transaction history | done   |
+| 4 | Transfer inside the bank | done   |
+| 5 | Account lockout and rate limiting | done   |
+| GET | `/api/account/transactions` | token  |
+| POST | `/api/account/transfer` (header `Idempotency-Key`) | token  |
 
 ## Run it locally
 
@@ -59,6 +59,9 @@ Send the token as `Authorization: Bearer <token>`.
 
 - Passwords are stored as BCrypt hashes.
 - The JWT secret and the database password live in `secrets.properties`, which is never committed.
+- Login is protected by account lockout (5 failed attempts lock the account for 15 minutes) and an
+    in-memory rate limiter. **The rate limiter works for a single server instance only.** Behind a load
+    balancer or with several instances, use a gateway or Redis, and configure trusted proxy addresses.
 
 ## License
 

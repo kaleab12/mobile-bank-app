@@ -43,6 +43,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return build(HttpStatus.TOO_MANY_REQUESTS, e.getMessage());
     }
 
+    @ExceptionHandler(AccountLockedException.class)
+    public ResponseEntity<Map<String, String>> handleLocked(AccountLockedException e) {
+        return build(HttpStatus.LOCKED, e.getMessage());
+    }
+
     @ExceptionHandler(OtpDeliveryException.class)
     public ResponseEntity<Map<String, String>> handleDelivery(OtpDeliveryException e) {
         return build(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());

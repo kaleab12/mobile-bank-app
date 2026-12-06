@@ -3,6 +3,7 @@ package com.bank.mobileapp.service;
 import com.bank.mobileapp.dto.LoginRequest;
 import com.bank.mobileapp.dto.SignupRequest;
 import com.bank.mobileapp.dto.VerifyCodeRequest;
+import com.bank.mobileapp.exception.AccountLockedException;
 import com.bank.mobileapp.exception.AccountNotFoundException;
 import com.bank.mobileapp.exception.InvalidCodeException;
 import com.bank.mobileapp.exception.InvalidInputException;
@@ -14,6 +15,7 @@ import com.bank.mobileapp.otp.OtpService;
 import com.bank.mobileapp.repository.MainBankRepo;
 import com.bank.mobileapp.repository.MobileBankRepo;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -29,19 +31,22 @@ public class SignUpAndLoginService {
     private final AuthenticationManager manager;
     private final JwtService jwtService;
     private final PasswordEncoder encoder;
+    private final LoginAttemptService loginAttemptService;
 
     public SignUpAndLoginService(MobileBankRepo mobileBankRepo,
                                  MainBankRepo mainBankRepo,
                                  OtpService otpService,
                                  AuthenticationManager manager,
                                  JwtService jwtService,
-                                 PasswordEncoder encoder) {
+                                 PasswordEncoder encoder,
+                                 LoginAttemptService loginAttemptService) {
         this.mobileBankRepo = mobileBankRepo;
         this.mainBankRepo = mainBankRepo;
         this.otpService = otpService;
         this.manager = manager;
         this.jwtService = jwtService;
         this.encoder = encoder;
+        this.loginAttemptService = loginAttemptService;
     }
 
     // STEP 1: check the account and send a code to the email stored at the bank
@@ -102,13 +107,27 @@ public class SignUpAndLoginService {
         otpService.resend(name);
     }
 
+    // No @Transactional here on purpose: LoginAttemptService opens its own transactions,
+    // and a wrapping one would hold a database connection while BCrypt runs.
     public String login(LoginRequest request) {
         if (request == null || request.username() == null || request.password() == null) {
             throw new InvalidInputException("invaild input");
         }
         String username = request.username().trim();
-        // throws BadCredentialsException when username or password is wrong
-        manager.authenticate(new UsernamePasswordAuthenticationToken(username, request.password()));
-        return jwtService.tokenGenerator(username);
+
+        // checked before the password, so a locked account cannot be guessed during the lock
+        if (loginAttemptService.isLocked(username)) {
+            throw new AccountLockedException("too many attempts, try again later");
+        }
+
+        try {
+            manager.authenticate(new UsernamePasswordAuthenticationToken(username, request.password()));
+        } catch (BadCredentialsException e) {
+            loginAttemptService.recordFailure(username);   // does nothing for unknown usernames
+            throw e;
+        }
+
+        loginAttemptService.reset(username);
+        return jwtService.generateToken(username);
     }
 }
