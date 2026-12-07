@@ -4,6 +4,7 @@ import com.bank.mobileapp.exception.InvalidCodeException;
 import com.bank.mobileapp.exception.TooManyRequestsException;
 import com.bank.mobileapp.model.OtpVerification;
 import com.bank.mobileapp.repository.OtpVerificationRepo;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,12 +25,12 @@ public class OtpService {
     private static final String TOO_MANY = "too many requests, try again later";
 
     private final OtpVerificationRepo repo;
-    private final OtpSender sender;
+    private final ApplicationEventPublisher events;
     private final PasswordEncoder encoder;
 
-    public OtpService(OtpVerificationRepo repo, OtpSender sender, PasswordEncoder encoder) {
+    public OtpService(OtpVerificationRepo repo, ApplicationEventPublisher events, PasswordEncoder encoder) {
         this.repo = repo;
-        this.sender = sender;
+        this.events = events;
         this.encoder = encoder;
     }
 
@@ -62,7 +63,8 @@ public class OtpService {
         otp.setUsed(false);
         repo.save(otp);
 
-        sender.send(destination, code);
+        // delivered by OtpDeliveryListener, after this transaction commits
+        events.publishEvent(new OtpIssuedEvent(destination, code));
     }
 
     // noRollbackFor: the attempts counter must be saved even though we throw
