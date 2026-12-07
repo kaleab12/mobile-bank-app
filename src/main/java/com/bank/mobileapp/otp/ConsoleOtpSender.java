@@ -10,6 +10,6 @@ public class ConsoleOtpSender implements OtpSender {
 
     @Override
     public void send(String destination, String code) {
-        System.out.println("OTP for " + destination + " is " + code);
+        System.out.println("[" + Thread.currentThread().getName() + "] OTP for " + destination + " is " + code);
     }
 }
