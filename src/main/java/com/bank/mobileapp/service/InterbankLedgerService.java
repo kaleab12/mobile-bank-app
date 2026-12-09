@@ -130,7 +130,9 @@ public class InterbankLedgerService {
                 row.setStatus(TransactionStatus.REVERSED);
                 transactionService.record(accountNumber, TransactionType.REVERSAL, total, BigDecimal.ZERO,
                         sender.getBalance(), row.getCounterpartyAccount(), reference + "_REV",
-                        TransactionStatus.SUCCESS, "reversal of a failed interbank transfer");
+                        TransactionStatus.SUCCESS, row.getType() == TransactionType.AIRTIME
+                                ? "reversal of a failed airtime purchase"
+                                : "reversal of a failed interbank transfer");
             }
             case UNKNOWN -> {
                 // no answer yet: stay PENDING, the scheduled job will ask again
