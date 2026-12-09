@@ -32,3 +32,21 @@ INSERT INTO dev_bank_accounts (bank_code, account_number, holder_name, balance, 
 -- FAIL        : refused at once, to test the reversal
 -- TIMEOUT     : no answer, later turns out SUCCESS (PENDING then SUCCESS)
 -- TIMEOUT_FAIL: no answer, later turns out FAILED (PENDING then REVERSED)
+
+-- DEV telecom data. Development only. Run after the app has started once.
+INSERT INTO dev_telecom_operators (code, name, number_prefix) VALUES
+                                                                  ('ETH', 'Ethio telecom', '09'),
+                                                                  ('SAF', 'Safaricom Ethiopia', '07');
+
+INSERT INTO dev_phone_lines (phone_number, operator_code, airtime_balance, behavior) VALUES
+                                                                                         ('0911000001', 'ETH', 10.00, 'NORMAL'),
+                                                                                         ('0911000002', 'ETH',  0.00, 'NORMAL'),
+                                                                                         ('0700000001', 'SAF',  5.00, 'NORMAL'),
+                                                                                         ('0911999900', 'ETH',  0.00, 'FAIL'),
+                                                                                         ('0911888800', 'ETH',  0.00, 'TIMEOUT'),
+                                                                                         ('0911777700', 'ETH',  0.00, 'TIMEOUT_FAIL');
+
+-- NORMAL       : succeeds at once
+-- FAIL         : refused at once, to test the refund
+-- TIMEOUT      : no answer, later turns out SUCCESS (PENDING, then SUCCESS)
+-- TIMEOUT_FAIL : no answer, later turns out FAILED  (PENDING, then REVERSED)
