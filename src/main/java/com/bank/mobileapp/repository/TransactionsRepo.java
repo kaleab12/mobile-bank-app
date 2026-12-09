@@ -42,6 +42,11 @@ public interface TransactionsRepo extends JpaRepository<Transactions, Long> {
 
     Optional<Transactions> findByReferenceAndAccountNumber(String reference, String accountNumber);
 
+    // used by the scheduled job to find transfers that are still waiting for an answer
+    List<Transactions> findByTypeAndStatusAndCreatedAtBefore(TransactionType type,
+                                                             TransactionStatus status,
+                                                             Instant before);
+
     // total outgoing money (amount + fee) since a moment, used for the daily limit
     @Query("""
             select sum(t.amount + t.fee) from Transactions t

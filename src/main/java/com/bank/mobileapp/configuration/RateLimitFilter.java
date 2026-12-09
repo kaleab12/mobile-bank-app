@@ -42,7 +42,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         if (path.startsWith("/api/auth/")) {
             bucket = "auth";
             limit = authLimit;
-        } else if (path.equals("/api/account/transfer")) {
+        } else if (path.equals("/api/account/transfer") || path.startsWith("/api/account/interbank/")) {
             bucket = "transfer";
             limit = transferLimit;
         } else {
